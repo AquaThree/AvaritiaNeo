@@ -27,7 +27,22 @@ public class IrisConfigPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return !LoadingModList.get().getMods().stream().filter(modInfo -> modInfo.getModId().equals("iris")).toList().isEmpty();
+		if (LoadingModList.get().getMods().stream().noneMatch(modInfo -> modInfo.getModId().equals("iris"))) {
+			return false;
+		}
+
+		if (mixinClassName.endsWith(".MixinShaderInstance")) {
+			return hasClass(targetClassName);
+		}
+
+		return true;
+	}
+
+	private static boolean hasClass(String className) {
+		String resourceName = className.replace('.', '/') + ".class";
+		ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+
+		return (contextClassLoader != null && contextClassLoader.getResource(resourceName) != null) || IrisConfigPlugin.class.getClassLoader().getResource(resourceName) != null;
 	}
 
 	@Override
