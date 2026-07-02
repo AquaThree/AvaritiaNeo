@@ -92,9 +92,9 @@ public class MenuNeutroniumCompressor extends MenuMachine<TileNeutroniumCompress
 					return ingredient.getItems()[0];
 				}
 			} else if (this.getResultItem().has(AvaritiaDataComponents.SINGULARITY_ID)) {
-				var recipe = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem(), AvaritiaDataComponents.SINGULARITY_ID.get());
-				if (recipe != null) {
-					NonNullList<Ingredient> ingredients = recipe.getIngredients();
+                recipeHolder  = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem(), AvaritiaDataComponents.SINGULARITY_ID.get());
+				if (recipeHolder != null) {
+					NonNullList<Ingredient> ingredients = recipeHolder.value().getIngredients();
 					for (Ingredient ingredient : ingredients) {
 						return ingredient.getItems()[0];
 					}

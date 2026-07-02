@@ -48,9 +48,9 @@ public class ComponentProviderCompressor implements IBlockComponentProvider, ISe
 					return ingredient.getItems()[0];
 				}
 			} else if (resultItem.has(AvaritiaDataComponents.SINGULARITY_ID)) {
-				var recipe = RecipeUtils.getCompressorRecipeFromResult(level, resultItem, AvaritiaDataComponents.SINGULARITY_ID.get());
-				if (recipe != null) {
-					NonNullList<Ingredient> ingredients = recipe.getIngredients();
+                recipeHolder = RecipeUtils.getCompressorRecipeFromResult(level, resultItem, AvaritiaDataComponents.SINGULARITY_ID.get());
+				if (recipeHolder != null) {
+					NonNullList<Ingredient> ingredients = recipeHolder.value().getIngredients();
 					for (Ingredient ingredient : ingredients) {
 						return ingredient.getItems()[0];
 					}
