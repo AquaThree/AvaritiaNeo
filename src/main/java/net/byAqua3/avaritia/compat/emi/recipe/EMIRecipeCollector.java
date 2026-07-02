@@ -2,6 +2,7 @@ package net.byAqua3.avaritia.compat.emi.recipe;
 
 import java.util.List;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -30,8 +31,8 @@ public class EMIRecipeCollector implements EmiRecipe {
 	public EMIRecipeCollector(RecipeManager recipeManager, RecipeCollector recipe) {
 		this.recipe = recipe;
 		this.id = ResourceLocation.tryBuild(Avaritia.MODID, "/collector");
-		this.inputs = recipe.getIngredients().stream().map(ingredient -> EmiIngredient.of(ingredient)).toList();
-		this.outputs = List.of(EmiStack.of(recipe.getResultItem(RegistryAccess.EMPTY)));
+		this.inputs = this.recipe.getIngredients().stream().map(ingredient -> EmiIngredient.of(ingredient)).toList();
+		this.outputs = List.of(EmiStack.of(this.recipe.getResultItem(RegistryAccess.EMPTY)));
 	}
 
 	public RecipeCollector getRecipe() {

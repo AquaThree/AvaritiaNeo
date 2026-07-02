@@ -22,6 +22,7 @@ import net.byAqua3.avaritia.recipe.RecipeExtremeCrafting;
 import net.byAqua3.avaritia.util.RecipeUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 
 @EmiEntrypoint
@@ -40,10 +41,10 @@ public class AvaritiaEMIPlugin implements EmiPlugin {
 	public void registerRecipes(EmiRegistry registry) {
 		RecipeManager recipeManager = registry.getRecipeManager();
 
-		for (RecipeExtremeCrafting recipe : RecipeUtils.getExtremeCraftingRecipes(recipeManager)) {
+		for (RecipeHolder<RecipeExtremeCrafting> recipe : RecipeUtils.getExtremeCraftingRecipes(recipeManager)) {
 			registry.addRecipe(new EMIRecipeExtremeCrafting(recipeManager, recipe));
 		}
-		for (RecipeCompressor recipe : RecipeUtils.getCompressorRecipes(recipeManager)) {
+		for (RecipeHolder<RecipeCompressor> recipe : RecipeUtils.getCompressorRecipes(recipeManager)) {
 			registry.addRecipe(new EMIRecipeCompressor(recipeManager, recipe));
 		}
 		for (RecipeCollector recipe : RecipeUtils.getCollectorRecipes()) {

@@ -34,6 +34,7 @@ import net.byAqua3.avaritia.recipe.RecipeExtremeCrafting;
 import net.byAqua3.avaritia.util.RecipeUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @REIPluginClient
 public class AvaritiaREIPlugin implements REIClientPlugin {
@@ -58,10 +59,10 @@ public class AvaritiaREIPlugin implements REIClientPlugin {
 	public void registerDisplays(DisplayRegistry registry) {
 		Minecraft mc = Minecraft.getInstance();
 		ClientLevel level = mc.level;
-		for (RecipeExtremeCrafting recipe : RecipeUtils.getExtremeCraftingRecipes(level)) {
+		for (RecipeHolder<RecipeExtremeCrafting> recipe : RecipeUtils.getExtremeCraftingRecipes(level)) {
 			registry.add(new DisplayExtremeRecipe(recipe));
 		}
-		for (RecipeCompressor recipe : RecipeUtils.getCompressorRecipes(level)) {
+		for (RecipeHolder<RecipeCompressor> recipe : RecipeUtils.getCompressorRecipes(level)) {
 			registry.add(new DisplayCompressorRecipe(recipe));
 		}
 		for (RecipeCollector recipe : RecipeUtils.getCollectorRecipes()) {

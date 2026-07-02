@@ -2,6 +2,7 @@ package net.byAqua3.avaritia.compat.emi.recipe;
 
 import java.util.List;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -26,11 +27,11 @@ public class EMIRecipeCompressor implements EmiRecipe {
 	private final List<EmiIngredient> inputs;
 	private final List<EmiStack> outputs;
 
-	public EMIRecipeCompressor(RecipeManager recipeManager, RecipeCompressor recipe) {
-		this.recipe = recipe;
-		this.id = RecipeUtils.getRecipeId(recipeManager, recipe);
-		this.inputs = recipe.getIngredients().stream().map(ingredient -> EmiIngredient.of(ingredient)).toList();
-		this.outputs = List.of(EmiStack.of(recipe.getResultItem(RegistryAccess.EMPTY)));
+	public EMIRecipeCompressor(RecipeManager recipeManager, RecipeHolder<RecipeCompressor> recipe) {
+		this.recipe = recipe.value();
+		this.id = recipe.id();
+		this.inputs = this.recipe.getIngredients().stream().map(ingredient -> EmiIngredient.of(ingredient)).toList();
+		this.outputs = List.of(EmiStack.of(this.recipe.getResultItem(RegistryAccess.EMPTY)));
 	}
 
 	public RecipeCompressor getRecipe() {

@@ -35,14 +35,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @JeiPlugin
 public class AvaritiaJEIPlugin implements IModPlugin {
 
 	public static final ResourceLocation PLUGIN_UID = ResourceLocation.tryBuild(Avaritia.MODID, "plugin");
 
-	public static final RecipeType<RecipeExtremeCrafting> EXTREME_CRAFTING = RecipeType.create(Avaritia.MODID, "extreme_crafting", RecipeExtremeCrafting.class);
-	public static final RecipeType<RecipeCompressor> COMPRESSOR = RecipeType.create(Avaritia.MODID, "compressor", RecipeCompressor.class);
+	public static final RecipeType<RecipeHolder<RecipeExtremeCrafting>> EXTREME_CRAFTING = RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(Avaritia.MODID, "extreme_crafting"));
+	public static final RecipeType<RecipeHolder<RecipeCompressor>> COMPRESSOR = RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(Avaritia.MODID, "compressor"));
 	public static final RecipeType<RecipeCollector> COLLECTOR = RecipeType.create(Avaritia.MODID, "collector", RecipeCollector.class);
 
 	@Override

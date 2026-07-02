@@ -21,6 +21,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
 public class MenuNeutroniumCompressor extends MenuMachine<TileNeutroniumCompressor> {
@@ -62,9 +63,9 @@ public class MenuNeutroniumCompressor extends MenuMachine<TileNeutroniumCompress
 	}
 
 	protected boolean canRecipe(Level level, ItemStack stack) {
-		RecipeCompressor recipe = RecipeUtils.getCompressorRecipe(level, stack);
-		if (recipe != null) {
-			return recipe.getCost() > 0;
+		RecipeHolder<RecipeCompressor> recipeHolder = RecipeUtils.getCompressorRecipe(level, stack);
+		if (recipeHolder != null) {
+			return recipeHolder.value().getCost() > 0;
 		}
 		return false;
 	}
@@ -82,15 +83,16 @@ public class MenuNeutroniumCompressor extends MenuMachine<TileNeutroniumCompress
 	}
 
 	public ItemStack getMatrixItem() {
-		RecipeCompressor recipe = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem());
+		RecipeHolder<RecipeCompressor> recipeHolder = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem());
 		if (!this.getResultItem().isEmpty()) {
-			if (recipe != null) {
-				NonNullList<Ingredient> ingredients = recipe.getIngredients();
+			if (recipeHolder != null) {
+                RecipeCompressor recipe = recipeHolder.value();
+                NonNullList<Ingredient> ingredients = recipe.getIngredients();
 				for (Ingredient ingredient : ingredients) {
 					return ingredient.getItems()[0];
 				}
 			} else if (this.getResultItem().has(AvaritiaDataComponents.SINGULARITY_ID)) {
-				recipe = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem(), AvaritiaDataComponents.SINGULARITY_ID.get());
+				var recipe = RecipeUtils.getCompressorRecipeFromResult(this.machineTile.getLevel(), this.getResultItem(), AvaritiaDataComponents.SINGULARITY_ID.get());
 				if (recipe != null) {
 					NonNullList<Ingredient> ingredients = recipe.getIngredients();
 					for (Ingredient ingredient : ingredients) {
@@ -156,4 +158,5 @@ public class MenuNeutroniumCompressor extends MenuMachine<TileNeutroniumCompress
 		}
 
 		return resultStack;
-	}}
+	}
+}

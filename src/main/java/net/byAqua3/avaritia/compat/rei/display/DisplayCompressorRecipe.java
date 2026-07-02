@@ -7,20 +7,25 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import net.byAqua3.avaritia.compat.rei.AvaritiaREIPlugin;
 import net.byAqua3.avaritia.recipe.RecipeCompressor;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class DisplayCompressorRecipe implements Display {
 
-	private RecipeCompressor recipe;
+	private final RecipeHolder<RecipeCompressor> recipeHolder;
+	private final RecipeCompressor recipe;
 
-	public DisplayCompressorRecipe(RecipeCompressor recipe) {
-		this.recipe = recipe;
-	}
+	public DisplayCompressorRecipe(RecipeHolder<RecipeCompressor> recipeHolder) {
+        this.recipeHolder = recipeHolder;
+        this.recipe = recipeHolder.value();
 
-	public RecipeCompressor getRecipe() {
-		return this.recipe;
+    }
+
+	public RecipeHolder<RecipeCompressor> getRecipe() {
+		return this.recipeHolder;
 	}
 
 	public int getCost() {
@@ -39,6 +44,6 @@ public class DisplayCompressorRecipe implements Display {
 
 	@Override
 	public List<EntryIngredient> getOutputEntries() {
-		return Arrays.asList(EntryIngredients.of(this.recipe.getResultItem(RegistryAccess.EMPTY)));
+		return Collections.singletonList(EntryIngredients.of(this.recipe.getResultItem(RegistryAccess.EMPTY)));
 	}
 }
