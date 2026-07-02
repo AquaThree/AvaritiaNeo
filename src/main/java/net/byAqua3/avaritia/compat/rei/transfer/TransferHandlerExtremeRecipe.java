@@ -25,9 +25,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class TransferHandlerExtremeRecipe {
-
 	public static <C extends AbstractContainerMenu, D extends Display> SimpleTransferHandler create(Class<? extends C> containerClass, CategoryIdentifier<D> categoryIdentifier, IntRange inputSlots) {
 		return new SimpleTransferHandler() {
 			@Override
@@ -41,14 +41,13 @@ public class TransferHandlerExtremeRecipe {
 
 			@Override
 			public Iterable<SlotAccessor> getInputSlots(Context context) {
-				if (context.getDisplay() instanceof DisplayExtremeRecipe) {
-					DisplayExtremeRecipe display = (DisplayExtremeRecipe) context.getDisplay();
-					RecipeExtremeCrafting recipe = display.getRecipe();
+				if (context.getDisplay() instanceof DisplayExtremeRecipe display) {
+					RecipeHolder<RecipeExtremeCrafting> recipe = display.getRecipe();
 					List<EntryIngredient> ingredients = display.getInputEntries();
 					List<SlotAccessor> inputSlots = new ArrayList<>();
 
 					if (!display.isShapeless()) {
-						RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe;
+						RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe.value();
 						
 						for (int y = 0; y < 9; y++) {
 							for (int x = 0; x < 9; x++) {
@@ -78,7 +77,7 @@ public class TransferHandlerExtremeRecipe {
 			@Override
 			public void renderMissingInput(Context context, List<InputIngredient<ItemStack>> inputs, List<InputIngredient<ItemStack>> missing, IntSet missingIndices, GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, List<Widget> widgets, Rectangle rectangle) {
 				DisplayExtremeRecipe display = (DisplayExtremeRecipe) context.getDisplay();
-				RecipeExtremeCrafting recipe = display.getRecipe();
+				RecipeHolder<RecipeExtremeCrafting> recipe = display.getRecipe();
 				List<EntryIngredient> ingredients = display.getInputEntries();
 				List<Slot> inputSlots = new ArrayList<>();
 				for (Widget widget : widgets) {
@@ -87,7 +86,7 @@ public class TransferHandlerExtremeRecipe {
 					}
 				}
 				if (!display.isShapeless()) {
-					RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe;
+					RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe.value();
 					
 					for (int y = 0; y < 9; y++) {
 						for (int x = 0; x < 9; x++) {
@@ -123,4 +122,5 @@ public class TransferHandlerExtremeRecipe {
 				}
 			}
 		};
-	}}
+	}
+}

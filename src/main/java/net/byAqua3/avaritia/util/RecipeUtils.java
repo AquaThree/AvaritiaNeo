@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import net.byAqua3.avaritia.inventory.ContainerExtremeCrafting;
+import net.byAqua3.avaritia.loader.AvaritiaRecipes;
 import net.byAqua3.avaritia.recipe.RecipeCollector;
 import net.byAqua3.avaritia.recipe.RecipeCompressor;
 import net.byAqua3.avaritia.recipe.RecipeExtremeCrafting;
@@ -22,152 +23,77 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 
 public class RecipeUtils {
+    public static List<RecipeHolder<RecipeExtremeCrafting>> getExtremeCraftingRecipes(RecipeManager recipeManager) {
+        List<RecipeHolder<RecipeExtremeCrafting>> recipes = new ArrayList<>(recipeManager.getAllRecipesFor(AvaritiaRecipes.EXTREME_CRAFTING.get()));
+        recipes.sort(AvaritiaComparator.INSTANCE);
+        return recipes;
+    }
 
-	public static List<RecipeExtremeCrafting> getExtremeCraftingRecipes(List<RecipeHolder<?>> recipes) {
-		List<RecipeExtremeCrafting> recipeList = new ArrayList<>();
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			Recipe<?> recipe = recipeHolder.value();
-			if (recipe instanceof RecipeExtremeShaped || recipe instanceof RecipeExtremeShapeless) {
-				RecipeExtremeCrafting recipeExtremeCrafting = (RecipeExtremeCrafting) recipe;
-				recipeList.add(recipeExtremeCrafting);
-			}
-		}
-		recipeList.sort(new Comparator<RecipeExtremeCrafting>() {
-			@Override
-			public int compare(RecipeExtremeCrafting recipe1, RecipeExtremeCrafting recipe2) {
-				int itemId1 = BuiltInRegistries.ITEM.getId(recipe1.getResultItem(RegistryAccess.EMPTY).getItem());
-				int itemId2 = BuiltInRegistries.ITEM.getId(recipe2.getResultItem(RegistryAccess.EMPTY).getItem());
-				return Integer.valueOf(itemId1).compareTo(Integer.valueOf(itemId2));
-			}
-		});
-		return recipeList;
-	}
+    public static List<RecipeHolder<RecipeExtremeCrafting>> getExtremeCraftingRecipes(Level level) {
+        return getExtremeCraftingRecipes(level.getRecipeManager());
+    }
 
-	public static List<RecipeExtremeCrafting> getExtremeCraftingRecipes(RecipeManager recipeManager) {
-		return getExtremeCraftingRecipes(new ArrayList<>(recipeManager.getRecipes()));
-	}
+    public static List<RecipeHolder<RecipeCompressor>> getCompressorRecipes(RecipeManager recipeManager) {
+        List<RecipeHolder<RecipeCompressor>> recipes = new ArrayList<>(recipeManager.getAllRecipesFor(AvaritiaRecipes.COMPRESSOR.get()));
+        recipes.sort(AvaritiaComparator.INSTANCE);
+        return recipes;
+    }
 
-	public static List<RecipeExtremeCrafting> getExtremeCraftingRecipes(Level level) {
-		return getExtremeCraftingRecipes(level.getRecipeManager());
-	}
+    public static List<RecipeHolder<RecipeCompressor>> getCompressorRecipes(Level level) {
+        return getCompressorRecipes(level.getRecipeManager());
+    }
 
-	public static List<RecipeCompressor> getCompressorRecipes(List<RecipeHolder<?>> recipes) {
-		List<RecipeCompressor> recipeList = new ArrayList<>();
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			Recipe<?> recipe = recipeHolder.value();
-			if (recipe instanceof RecipeCompressor) {
-				RecipeCompressor recipeCompressor = (RecipeCompressor) recipe;
-				if (!recipeCompressor.getIngredients().isEmpty()) {
-					recipeList.add(recipeCompressor);
-				}
-			}
-		}
-		recipeList.sort(new Comparator<RecipeCompressor>() {
-			@Override
-			public int compare(RecipeCompressor recipe1, RecipeCompressor recipe2) {
-				int itemId1 = BuiltInRegistries.ITEM.getId(recipe1.getResultItem(RegistryAccess.EMPTY).getItem());
-				int itemId2 = BuiltInRegistries.ITEM.getId(recipe2.getResultItem(RegistryAccess.EMPTY).getItem());
-				return Integer.valueOf(itemId1).compareTo(Integer.valueOf(itemId2));
-			}
-		});
-		return recipeList;
-	}
 
-	public static List<RecipeCompressor> getCompressorRecipes(RecipeManager recipeManager) {
-		return getCompressorRecipes(new ArrayList<>(recipeManager.getRecipes()));
-	}
+    public static RecipeHolder<RecipeCompressor> getCompressorRecipe(Level level, ItemStack input) {
+        SimpleContainer matrix = new SimpleContainer(1);
+        matrix.addItem(input);
+        ContainerExtremeCrafting crafting = new ContainerExtremeCrafting(null, 1, 1, matrix);
 
-	public static List<RecipeCompressor> getCompressorRecipes(Level level) {
-		return getCompressorRecipes(level.getRecipeManager());
-	}
+        return level.getRecipeManager().getRecipeFor(AvaritiaRecipes.COMPRESSOR.get(), crafting.asCraftInput(), level).orElse(null);
+    }
 
-	public static RecipeCompressor getCompressorRecipe(List<RecipeHolder<?>> recipes, ItemStack input) {
-		SimpleContainer matrix = new SimpleContainer(1);
-		matrix.addItem(input);
-		ContainerExtremeCrafting crafting = new ContainerExtremeCrafting(null, 1, 1, matrix);
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			Recipe<?> recipe = recipeHolder.value();
-			if (recipe instanceof RecipeCompressor) {
-				RecipeCompressor recipeCompressor = (RecipeCompressor) recipe;
-				if (recipeCompressor.matches(crafting.asCraftInput(), null)) {
-					return recipeCompressor;
-				}
-			}
-		}
-		return null;
-	}
 
-	public static RecipeCompressor getCompressorRecipe(RecipeManager recipeManager, ItemStack input) {
-		return getCompressorRecipe(new ArrayList<>(recipeManager.getRecipes()), input);
-	}
+    public static RecipeHolder<RecipeCompressor> getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result) {
+        return recipeManager.getAllRecipesFor(AvaritiaRecipes.COMPRESSOR.get())
+                .stream().filter(x -> ItemStack.isSameItemSameComponents(x.value().getResultItem(RegistryAccess.EMPTY), result))
+                .findFirst().orElse(null);
+    }
 
-	public static RecipeCompressor getCompressorRecipe(Level level, ItemStack input) {
-		return getCompressorRecipe(level.getRecipeManager(), input);
-	}
+    public static RecipeHolder<RecipeCompressor> getCompressorRecipeFromResult(Level level, ItemStack result) {
+        return getCompressorRecipeFromResult(level.getRecipeManager(), result);
+    }
 
-	public static RecipeCompressor getCompressorRecipeFromResult(List<RecipeHolder<?>> recipes, ItemStack result) {
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			Recipe<?> recipe = recipeHolder.value();
-			if (recipe instanceof RecipeCompressor) {
-				RecipeCompressor recipeCompressor = (RecipeCompressor) recipe;
-				if (ItemStack.isSameItemSameComponents(recipeCompressor.getResultItem(RegistryAccess.EMPTY), result)) {
-					return recipeCompressor;
-				}
-			}
-		}
-		return null;
-	}
+    public static RecipeHolder<RecipeCompressor> getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result, DataComponentType<?> dataComponentType) {
+        return recipeManager.getAllRecipesFor(AvaritiaRecipes.COMPRESSOR.get())
+                .stream()
+                .filter(recipeHolder -> {
+                    ItemStack itemStack = recipeHolder.value().getResultItem(RegistryAccess.EMPTY);
+                    return ItemStack.isSameItem(itemStack, result)
+                            && itemStack.has(dataComponentType)
+                            && itemStack.get(dataComponentType).equals(result.get(dataComponentType));
+                })
+                .findFirst().orElse(null);
+    }
 
-	public static RecipeCompressor getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result) {
-		return getCompressorRecipeFromResult(new ArrayList<>(recipeManager.getRecipes()), result);
-	}
+    public static RecipeHolder<RecipeCompressor> getCompressorRecipeFromResult(Level level, ItemStack
+            result, DataComponentType<?> dataComponentType) {
+        return getCompressorRecipeFromResult(level.getRecipeManager(), result, dataComponentType);
+    }
 
-	public static RecipeCompressor getCompressorRecipeFromResult(Level level, ItemStack result) {
-		return getCompressorRecipeFromResult(level.getRecipeManager(), result);
-	}
+    public static List<RecipeCollector> getCollectorRecipes() {
+        List<RecipeCollector> recipeList = new ArrayList<>();
+        recipeList.add(new RecipeCollector());
+        return recipeList;
+    }
 
-	public static RecipeCompressor getCompressorRecipeFromResult(List<RecipeHolder<?>> recipes, ItemStack result, DataComponentType<?> dataComponentType) {
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			Recipe<?> recipe = recipeHolder.value();
-			if (recipe instanceof RecipeCompressor) {
-				RecipeCompressor recipeCompressor = (RecipeCompressor) recipe;
-				ItemStack itemStack = recipeCompressor.getResultItem(RegistryAccess.EMPTY);
-				if (ItemStack.isSameItem(itemStack, result) && itemStack.has(dataComponentType) && result.has(dataComponentType) && itemStack.get(dataComponentType).equals(result.get(dataComponentType))) {
-					return recipeCompressor;
-				}
-			}
-		}
-		return null;
-	}
+    private static class AvaritiaComparator implements Comparator<RecipeHolder<?>> {
+        public static AvaritiaComparator INSTANCE = new AvaritiaComparator();
 
-	public static RecipeCompressor getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result, DataComponentType<?> dataComponentType) {
-		return getCompressorRecipeFromResult(new ArrayList<>(recipeManager.getRecipes()), result, dataComponentType);
-	}
-
-	public static RecipeCompressor getCompressorRecipeFromResult(Level level, ItemStack result, DataComponentType<?> dataComponentType) {
-		return getCompressorRecipeFromResult(level.getRecipeManager(), result, dataComponentType);
-	}
-
-	public static List<RecipeCollector> getCollectorRecipes() {
-		List<RecipeCollector> recipeList = new ArrayList<>();
-		recipeList.add(new RecipeCollector());
-		return recipeList;
-	}
-
-	public static ResourceLocation getRecipeId(List<RecipeHolder<?>> recipes, Recipe<?> recipe) {
-		for (RecipeHolder<?> recipeHolder : recipes) {
-			if (recipe.equals(recipeHolder.value())) {
-				return recipeHolder.id();
-			}
-		}
-		return null;
-	}
-
-	public static ResourceLocation getRecipeId(RecipeManager recipeManager, Recipe<?> recipe) {
-		return getRecipeId(new ArrayList<>(recipeManager.getRecipes()), recipe);
-	}
-
-	public static ResourceLocation getRecipeId(Level level, Recipe<?> recipe) {
-		return getRecipeId(level.getRecipeManager(), recipe);
-	}
+        @Override
+        public int compare(RecipeHolder<?> recipe1, RecipeHolder<?> recipe2) {
+            int itemId1 = BuiltInRegistries.ITEM.getId(recipe1.value().getResultItem(RegistryAccess.EMPTY).getItem());
+            int itemId2 = BuiltInRegistries.ITEM.getId(recipe2.value().getResultItem(RegistryAccess.EMPTY).getItem());
+            return Integer.compare(itemId1, itemId2);
+        }
+    }
 }

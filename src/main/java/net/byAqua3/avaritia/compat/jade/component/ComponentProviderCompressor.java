@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -38,17 +39,18 @@ public class ComponentProviderCompressor implements IBlockComponentProvider, ISe
 	}
 
 	public ItemStack getMatrixItem(Level level, ItemStack resultItem) {
-		RecipeCompressor recipe = RecipeUtils.getCompressorRecipeFromResult(level, resultItem);
+		RecipeHolder<RecipeCompressor> recipeHolder = RecipeUtils.getCompressorRecipeFromResult(level, resultItem);
 		if (!resultItem.isEmpty()) {
-			if (recipe != null) {
-				NonNullList<Ingredient> ingredients = recipe.getIngredients();
+			if (recipeHolder != null) {
+                var recipe = recipeHolder.value();
+                NonNullList<Ingredient> ingredients = recipe.getIngredients();
 				for (Ingredient ingredient : ingredients) {
 					return ingredient.getItems()[0];
 				}
 			} else if (resultItem.has(AvaritiaDataComponents.SINGULARITY_ID)) {
-				recipe = RecipeUtils.getCompressorRecipeFromResult(level, resultItem, AvaritiaDataComponents.SINGULARITY_ID.get());
-				if (recipe != null) {
-					NonNullList<Ingredient> ingredients = recipe.getIngredients();
+                recipeHolder = RecipeUtils.getCompressorRecipeFromResult(level, resultItem, AvaritiaDataComponents.SINGULARITY_ID.get());
+				if (recipeHolder != null) {
+					NonNullList<Ingredient> ingredients = recipeHolder.value().getIngredients();
 					for (Ingredient ingredient : ingredients) {
 						return ingredient.getItems()[0];
 					}
@@ -110,4 +112,5 @@ public class ComponentProviderCompressor implements IBlockComponentProvider, ISe
 				tooltip.add(helper.text(Component.literal(compressionProgress + " / " + compressionTarget)).align(Align.CENTER));
 			}
 		}
-	}}
+	}
+}

@@ -22,6 +22,7 @@ import net.byAqua3.avaritia.loader.AvaritiaBlocks;
 import net.byAqua3.avaritia.recipe.RecipeExtremeCrafting;
 import net.byAqua3.avaritia.recipe.RecipeExtremeShaped;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CategoryExtremeRecipe implements DisplayCategory<DisplayExtremeRecipe> {
 
@@ -64,7 +65,7 @@ public class CategoryExtremeRecipe implements DisplayCategory<DisplayExtremeReci
 		widgets.add(Widgets.withTranslate(Widgets.createDrawableWidget((guiGraphics, mouseX, mouseY, partialTicks) -> {
 			guiGraphics.blit(REIRuntime.getInstance().isDarkThemeEnabled() ? GuiExtremeCraftingTable.COMPAT_DARK_BACKGROUND_LOCATION : GuiExtremeCraftingTable.COMPAT_BACKGROUND_LOCATION, 0, 0, 0, 0, 189, 163, 256, 256);
 		}), startPoint.getX() + 2, startPoint.getY() + 2, 0));
-		RecipeExtremeCrafting recipe = display.getRecipe();
+		RecipeHolder<RecipeExtremeCrafting> recipe = display.getRecipe();
 		List<EntryIngredient> ingredients = display.getInputEntries();
 		List<Slot> inputSlots = new ArrayList<>();
 		for (int y = 0; y < 9; y++) {
@@ -73,7 +74,7 @@ public class CategoryExtremeRecipe implements DisplayCategory<DisplayExtremeReci
 			}
 		}
 		if (!display.isShapeless()) {
-			RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe;
+			RecipeExtremeShaped shapedRecipe = (RecipeExtremeShaped) recipe.value();
 
 			for (int y = 0; y < 9; y++) {
 				for (int x = 0; x < 9; x++) {

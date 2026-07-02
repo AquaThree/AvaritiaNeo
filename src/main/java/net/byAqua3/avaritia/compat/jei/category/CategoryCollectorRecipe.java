@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CategoryCollectorRecipe implements IRecipeCategory<RecipeCollector> {
 
@@ -64,4 +65,5 @@ public class CategoryCollectorRecipe implements IRecipeCategory<RecipeCollector>
 		String time = String.format("%.2f", Float.valueOf(AvaritiaConfigs.productionTicks.get() / 20.0F / 60.0F));
 		String text = Component.translatable("avaritia:container.neutron_collector.info", time).getString();
 		guiGraphics.drawString(font, text, (this.background.getWidth() / 2 - font.width(text) / 2), 31, 4210752, false);
-	}}
+	}
+}

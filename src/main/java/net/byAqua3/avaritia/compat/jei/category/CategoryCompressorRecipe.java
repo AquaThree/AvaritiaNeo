@@ -24,8 +24,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
-public class CategoryCompressorRecipe implements IRecipeCategory<RecipeCompressor> {
+public class CategoryCompressorRecipe implements IRecipeCategory<RecipeHolder<RecipeCompressor>> {
 
 	private final IDrawable background;
 
@@ -60,23 +61,26 @@ public class CategoryCompressorRecipe implements IRecipeCategory<RecipeCompresso
 	}
 
 	@Override
-	public RecipeType<RecipeCompressor> getRecipeType() {
+	public RecipeType<RecipeHolder<RecipeCompressor>> getRecipeType() {
 		return AvaritiaJEIPlugin.COMPRESSOR;
 	}
 
 	@Override
-	public void setRecipe(IRecipeLayoutBuilder recipeLayoutBuilder, RecipeCompressor recipe, IFocusGroup group) {
+	public void setRecipe(IRecipeLayoutBuilder recipeLayoutBuilder, RecipeHolder<RecipeCompressor> recipeHolder, IFocusGroup group) {
+        RecipeCompressor recipe = recipeHolder.value();
 		IRecipeSlotBuilder input = recipeLayoutBuilder.addSlot(RecipeIngredientRole.INPUT, 2, 6);
 		recipe.getIngredients().forEach(input::addIngredients);
 		recipeLayoutBuilder.addSlot(RecipeIngredientRole.OUTPUT, 80, 6).addItemStack(recipe.getResultItem(RegistryAccess.EMPTY));
 	}
 
 	@Override
-	public void draw(RecipeCompressor recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-		IDrawableAnimated singularity = this.singularities.getUnchecked(recipe.getCost());
+	public void draw(RecipeHolder<RecipeCompressor> recipeHolder, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        RecipeCompressor recipe = recipeHolder.value();
+        IDrawableAnimated singularity = this.singularities.getUnchecked(recipe.getCost());
 		singularity.draw(guiGraphics, 53, 6);
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
 		String text = Component.translatable("avaritia:container.neutronium_compressor.info", recipe.getCost()).getString();
 		guiGraphics.drawString(font, text, (this.background.getWidth() / 2 - font.width(text) / 2), 31, 4210752, false);
-	}}
+	}
+}

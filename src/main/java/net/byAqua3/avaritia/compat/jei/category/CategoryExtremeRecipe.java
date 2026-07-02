@@ -20,8 +20,9 @@ import net.byAqua3.avaritia.recipe.RecipeExtremeShaped;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
-public class CategoryExtremeRecipe implements IRecipeCategory<RecipeExtremeCrafting> {
+public class CategoryExtremeRecipe implements IRecipeCategory<RecipeHolder<RecipeExtremeCrafting>> {
 
 	private final IDrawable background;
 
@@ -48,12 +49,13 @@ public class CategoryExtremeRecipe implements IRecipeCategory<RecipeExtremeCraft
 	}
 
 	@Override
-	public RecipeType<RecipeExtremeCrafting> getRecipeType() {
+	public RecipeType<RecipeHolder<RecipeExtremeCrafting>> getRecipeType() {
 		return AvaritiaJEIPlugin.EXTREME_CRAFTING;
 	}
 
 	@Override
-	public void setRecipe(IRecipeLayoutBuilder recipeLayoutBuilder, RecipeExtremeCrafting recipe, IFocusGroup group) {
+	public void setRecipe(IRecipeLayoutBuilder recipeLayoutBuilder, RecipeHolder<RecipeExtremeCrafting> recipeHolder, IFocusGroup group) {
+        var recipe = recipeHolder.value();
 		List<List<ItemStack>> inputs = recipe.getIngredients().stream().map(ingredient -> List.of(ingredient.getItems())).toList();
 		ItemStack resultItem = recipe.getResultItem(RegistryAccess.EMPTY);
 
