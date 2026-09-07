@@ -2,7 +2,9 @@ package net.byAqua3.avaritia.util;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.byAqua3.avaritia.inventory.ContainerExtremeCrafting;
 import net.byAqua3.avaritia.recipe.RecipeCollector;
@@ -22,6 +24,22 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 
 public class RecipeUtils {
+
+	// 按世界缓存压缩机配方列表。中子态压缩机方块每 tick 都会通过 BlockMachine 的 ticker
+	// 查询压缩机配方；若不缓存，每次调用都会 new ArrayList<>(recipeManager.getRecipes())
+	// 复制整张配方表再线性扫描。缓存后每个世界仅在首次查询时构建一次。
+	private static final Map<Level, List<RecipeCompressor>> COMPRESSOR_CACHE = new HashMap<>();
+
+	/**
+	 * 在数据包/配方重载后调用，使缓存失效，下次查询时自动重建。
+	 */
+	public static void invalidateRecipeCache() {
+		COMPRESSOR_CACHE.clear();
+	}
+
+	private static List<RecipeCompressor> getCachedCompressorRecipes(Level level) {
+		return COMPRESSOR_CACHE.computeIfAbsent(level, l -> getCompressorRecipes(l.getRecipeManager()));
+	}
 
 	public static List<RecipeExtremeCrafting> getExtremeCraftingRecipes(List<RecipeHolder<?>> recipes) {
 		List<RecipeExtremeCrafting> recipeList = new ArrayList<>();
@@ -78,7 +96,7 @@ public class RecipeUtils {
 	}
 
 	public static List<RecipeCompressor> getCompressorRecipes(Level level) {
-		return getCompressorRecipes(level.getRecipeManager());
+		return getCachedCompressorRecipes(level);
 	}
 
 	public static RecipeCompressor getCompressorRecipe(List<RecipeHolder<?>> recipes, ItemStack input) {
@@ -98,11 +116,11 @@ public class RecipeUtils {
 	}
 
 	public static RecipeCompressor getCompressorRecipe(RecipeManager recipeManager, ItemStack input) {
-		return getCompressorRecipe(new ArrayList<>(recipeManager.getRecipes()), input);
+		return getCompressorRecipe(getCompressorRecipes(recipeManager), input);
 	}
 
 	public static RecipeCompressor getCompressorRecipe(Level level, ItemStack input) {
-		return getCompressorRecipe(level.getRecipeManager(), input);
+		return getCompressorRecipe(getCachedCompressorRecipes(level), input);
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(List<RecipeHolder<?>> recipes, ItemStack result) {
@@ -119,11 +137,11 @@ public class RecipeUtils {
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result) {
-		return getCompressorRecipeFromResult(new ArrayList<>(recipeManager.getRecipes()), result);
+		return getCompressorRecipeFromResult(getCompressorRecipes(recipeManager), result);
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(Level level, ItemStack result) {
-		return getCompressorRecipeFromResult(level.getRecipeManager(), result);
+		return getCompressorRecipeFromResult(getCachedCompressorRecipes(level), result);
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(List<RecipeHolder<?>> recipes, ItemStack result, DataComponentType<?> dataComponentType) {
@@ -141,11 +159,11 @@ public class RecipeUtils {
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(RecipeManager recipeManager, ItemStack result, DataComponentType<?> dataComponentType) {
-		return getCompressorRecipeFromResult(new ArrayList<>(recipeManager.getRecipes()), result, dataComponentType);
+		return getCompressorRecipeFromResult(getCompressorRecipes(recipeManager), result, dataComponentType);
 	}
 
 	public static RecipeCompressor getCompressorRecipeFromResult(Level level, ItemStack result, DataComponentType<?> dataComponentType) {
-		return getCompressorRecipeFromResult(level.getRecipeManager(), result, dataComponentType);
+		return getCompressorRecipeFromResult(getCachedCompressorRecipes(level), result, dataComponentType);
 	}
 
 	public static List<RecipeCollector> getCollectorRecipes() {

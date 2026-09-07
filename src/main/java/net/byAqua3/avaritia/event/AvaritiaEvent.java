@@ -21,6 +21,7 @@ import net.byAqua3.avaritia.network.PacketSingularitySync;
 import net.byAqua3.avaritia.singularity.Singularity;
 import net.byAqua3.avaritia.singularity.SingularityManager;
 import net.byAqua3.avaritia.util.ItemUtils;
+import net.byAqua3.avaritia.util.RecipeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
@@ -353,6 +354,7 @@ public class AvaritiaEvent {
 	@SubscribeEvent
 	public void onAddReloadListener(AddReloadListenerEvent event) {
 		event.addListener(new SingularityManager());
+		RecipeUtils.invalidateRecipeCache();
 	}
 
 	@SubscribeEvent
