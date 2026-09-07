@@ -1,7 +1,10 @@
 package net.byAqua3.avaritia.event;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import net.byAqua3.avaritia.damage.DamageSourceInfinity;
 import net.byAqua3.avaritia.item.ItemInfinityAxe;
@@ -63,8 +66,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class AvaritiaEvent {
 
-	public static List<String> FlyPlayer = new ArrayList<>();
-	public static List<String> MovePlayer = new ArrayList<>();
+	public static final Set<UUID> FlyPlayer = new HashSet<>();
+	public static final Set<UUID> MovePlayer = new HashSet<>();
 
 	@SubscribeEvent
 	public void onEntityJoinWorld(EntityJoinLevelEvent event) {
@@ -100,32 +103,32 @@ public class AvaritiaEvent {
 		}
 
 		for (ServerPlayer player : players) {
-			String playerName = player.getDisplayName().getString();
+			UUID playerUUID = player.getUUID();
 			ServerLevel serverLevel = (ServerLevel) player.level();
 			ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
 
-			if (FlyPlayer.contains(playerName) && player.getItemBySlot(EquipmentSlot.CHEST).getItem() != AvaritiaItems.INFINITY_CHESTPLATE.get()) {
+			if (FlyPlayer.contains(playerUUID) && player.getItemBySlot(EquipmentSlot.CHEST).getItem() != AvaritiaItems.INFINITY_CHESTPLATE.get()) {
 				if (!player.isCreative()) {
 					player.getAbilities().mayfly = false;
 				}
 				player.getAbilities().setFlyingSpeed(0.05F);
 				serverChunkCache.broadcastAndSend(player, new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
 
-				FlyPlayer.remove(playerName);
+				FlyPlayer.remove(playerUUID);
 			}
-			if (MovePlayer.contains(playerName) && player.getItemBySlot(EquipmentSlot.FEET).getItem() != AvaritiaItems.INFINITY_BOOTS.get()) {
+			if (MovePlayer.contains(playerUUID) && player.getItemBySlot(EquipmentSlot.FEET).getItem() != AvaritiaItems.INFINITY_BOOTS.get()) {
 				player.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.5F);
 				serverChunkCache.broadcastAndSend(player, new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
 
-				MovePlayer.remove(playerName);
+				MovePlayer.remove(playerUUID);
 			}
 
-			if (!AvaritiaEvent.FlyPlayer.contains(playerName) && player.getItemBySlot(EquipmentSlot.CHEST).getItem() == AvaritiaItems.INFINITY_CHESTPLATE.get()) {
-				AvaritiaEvent.FlyPlayer.add(playerName);
+			if (!AvaritiaEvent.FlyPlayer.contains(playerUUID) && player.getItemBySlot(EquipmentSlot.CHEST).getItem() == AvaritiaItems.INFINITY_CHESTPLATE.get()) {
+				AvaritiaEvent.FlyPlayer.add(playerUUID);
 			}
 
-			if (!AvaritiaEvent.MovePlayer.contains(playerName) && player.getItemBySlot(EquipmentSlot.FEET).getItem() == AvaritiaItems.INFINITY_BOOTS.get()) {
-				AvaritiaEvent.MovePlayer.add(playerName);
+			if (!AvaritiaEvent.MovePlayer.contains(playerUUID) && player.getItemBySlot(EquipmentSlot.FEET).getItem() == AvaritiaItems.INFINITY_BOOTS.get()) {
+				AvaritiaEvent.MovePlayer.add(playerUUID);
 			}
 		}
 	}
