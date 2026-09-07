@@ -48,6 +48,7 @@ public class RenderGapingVoid<T extends EntityGapingVoid> extends EntityRenderer
 	public static final Material VOID_MATERIAL = new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.tryBuild(Avaritia.MODID, "entity/void/void"));
 
 	private ObjModel objModel;
+	private BakedModel cachedBakedModel;
 	private final IGeometryBakingContext objModelContext = new IGeometryBakingContext() {
 		@Override
 		public String getModelName() {
@@ -179,7 +180,10 @@ public class RenderGapingVoid<T extends EntityGapingVoid> extends EntityRenderer
 		poseStack.scale((float) scale - 0.1F, (float) scale - 0.1F, (float) scale - 0.1F);
 
 		if (this.objModel != null) {
-			BakedModel bakedModel = this.objModel.bake(this.objModelContext, null, material -> material.sprite(), new SimpleModelState(Transformation.identity()), ItemOverrides.EMPTY);
+			if (this.cachedBakedModel == null) {
+				this.cachedBakedModel = this.objModel.bake(this.objModelContext, null, material -> material.sprite(), new SimpleModelState(Transformation.identity()), ItemOverrides.EMPTY);
+			}
+			BakedModel bakedModel = this.cachedBakedModel;
 
 			RandomSource randomSource = RandomSource.create();
 			randomSource.setSeed(42L);
